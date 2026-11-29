@@ -163,6 +163,8 @@ QList<Definition> cmakeDefinitions(const BuildProfile& profile, const PlanContex
     set("KES_BUILD_TESTS", onOff(e.buildTests));
     set("KES_BUILD_SAMPLES", onOff(e.buildSamples));
 
+    // Packaged builds carry config/ inside the exe; development builds read the loose files.
+    set("KES_EMBED_CONFIG", onOff(p.enabled));
     set("KES_PACKAGE_CONTENT", p.content);
     set("KES_PACKAGE_SYMBOLS", p.symbols);
     set("KES_PACKAGE_SUFFIX", p.suffix);

@@ -119,6 +119,7 @@ static void testDefinitions(const QString& root)
     CHECK(definition(d, "KES_CRASH_REPORTER") == "ON");
     CHECK(definition(d, "KES_PACKAGE_CONTENT") == "loose");
     CHECK(definition(d, "KES_PACKAGE_SUFFIX") == "-loose");
+    CHECK(definition(d, "KES_EMBED_CONFIG") == "ON"); // packaged: config/ in the exe
     CHECK(definition(d, "KES_PROFILE_AUDIO") == "OFF");
     CHECK(definition(d, "KES_PROFILE_GPU") == "ON");
     CHECK(definition(d, "KES_PACKAGE_DIR") == QDir::cleanPath(root + "/out/package"));
@@ -128,6 +129,9 @@ static void testDefinitions(const QString& root)
     definition(d, "KES_PROJECT_VERSION", &unset);
     CHECK(unset);
     CHECK(definition(d, "KES_PAK_ENCRYPTION_KEY").isEmpty());
+
+    p.package.enabled = false;
+    CHECK(definition(cmakeDefinitions(p, ctx), "KES_EMBED_CONFIG") == "OFF"); // development: loose config/
 
     p.platform = "GDK";
     p.engine.renderers = {"d3d11"};
