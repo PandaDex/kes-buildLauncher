@@ -3,9 +3,10 @@
 #include <QString>
 #include <QStringList>
 
-namespace kbl {
+namespace kbl
+{
 
-QString findCMake();
-QStringList knownGenerators();
+    QString findCMake();
+    QStringList knownGenerators();
 
 }

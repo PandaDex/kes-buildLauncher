@@ -27,7 +27,7 @@ int main(int argc, char** argv)
     QCommandLineOption rootOpt("root", "Engine root (default: found from the working directory).", "dir");
     QCommandLineOption keepGoingOpt("keep-going", "Continue with the next profile when one fails.");
     QCommandLineOption writeDefaultsOpt("write-defaults", "Write the default profiles into build-profiles/ (existing files are kept).");
-    parser.addOptions({listOpt, dryRunOpt, noLaunchOpt, rootOpt, keepGoingOpt, writeDefaultsOpt});
+    parser.addOptions({ listOpt, dryRunOpt, noLaunchOpt, rootOpt, keepGoingOpt, writeDefaultsOpt });
     parser.process(app);
 
     QTextStream out(stdout);
@@ -35,17 +35,21 @@ int main(int argc, char** argv)
 
     QString root = parser.isSet(rootOpt) ? QDir(parser.value(rootOpt)).absolutePath() : findEngineRoot(QDir::currentPath());
     if (root.isEmpty()) root = findEngineRoot(QCoreApplication::applicationDirPath());
-    if (root.isEmpty()) {
+    if (root.isEmpty())
+    {
         err << "Engine root not found; run inside the engine folder or pass --root.\n";
         return 2;
     }
 
     const ProfileStore store(root + "/build-profiles");
-    if (parser.isSet(writeDefaultsOpt)) {
-        for (const BuildProfile& p : ProfileStore::defaults()) {
+    if (parser.isSet(writeDefaultsOpt))
+    {
+        for (const BuildProfile& p : ProfileStore::defaults())
+        {
             if (QFileInfo::exists(store.filePath(p))) continue;
             QString error;
-            if (!store.save(p, &error)) {
+            if (!store.save(p, &error))
+            {
                 err << "Couldn't write " << store.filePath(p) << ": " << error << "\n";
                 return 1;
             }
@@ -55,9 +59,11 @@ int main(int argc, char** argv)
 
     QStringList loadErrors;
     const QList<BuildProfile> profiles = store.load(&loadErrors);
-    for (const QString& e : loadErrors) err << "warning: " << e << "\n";
+    for (const QString& e : loadErrors)
+        err << "warning: " << e << "\n";
 
-    if (parser.isSet(listOpt)) {
+    if (parser.isSet(listOpt))
+    {
         for (const BuildProfile& p : profiles)
             out << p.name << "  [" << p.slug() << "]  " << configurationLabel(p.configuration)
                 << (p.package.enabled ? ", packaged" : "") << "\n    " << p.description << "\n";
@@ -65,7 +71,8 @@ int main(int argc, char** argv)
     }
 
     const QStringList wanted = parser.positionalArguments();
-    if (wanted.isEmpty()) {
+    if (wanted.isEmpty())
+    {
         if (parser.isSet(writeDefaultsOpt)) return 0;
         parser.showHelp(1);
     }
@@ -77,16 +84,22 @@ int main(int argc, char** argv)
 
     QList<QList<Step>> jobs;
     bool anyError = false;
-    for (const QString& name : wanted) {
+    for (const QString& name : wanted)
+    {
         BuildProfile profile;
         bool found = false;
-        if (name.endsWith(".json", Qt::CaseInsensitive)) {
+        if (name.endsWith(".json", Qt::CaseInsensitive))
+        {
             QString error;
             found = loadProfileFile(name, profile, &error);
             if (!found) err << error << "\n";
-        } else {
-            for (const BuildProfile& p : profiles) {
-                if (p.name.compare(name, Qt::CaseInsensitive) == 0 || p.slug() == slugify(name)) {
+        }
+        else
+        {
+            for (const BuildProfile& p : profiles)
+            {
+                if (p.name.compare(name, Qt::CaseInsensitive) == 0 || p.slug() == slugify(name))
+                {
                     profile = p;
                     found = true;
                     break;
@@ -94,18 +107,22 @@ int main(int argc, char** argv)
             }
             if (!found) err << "No profile named '" << name << "' in " << QDir::toNativeSeparators(store.directory()) << "\n";
         }
-        if (!found) {
+        if (!found)
+        {
             anyError = true;
             continue;
         }
         if (parser.isSet(noLaunchOpt)) profile.launch.runAfterBuild = false;
 
         const Plan plan = makePlan(profile, ctx);
-        for (const Issue& issue : plan.issues) {
-            const char* tag = issue.severity == Issue::Error ? "error" : issue.severity == Issue::Warning ? "warning" : "note";
+        for (const Issue& issue : plan.issues)
+        {
+            const char* tag = issue.severity == Issue::Error ? "error" : issue.severity == Issue::Warning ? "warning"
+                                                                                                          : "note";
             err << profile.name << ": " << tag << ": " << issue.text << "\n";
         }
-        if (!plan.ok()) {
+        if (!plan.ok())
+        {
             anyError = true;
             continue;
         }
@@ -114,7 +131,8 @@ int main(int argc, char** argv)
     err.flush();
     if (anyError && !parser.isSet(keepGoingOpt)) return 1;
 
-    if (parser.isSet(dryRunOpt)) {
+    if (parser.isSet(dryRunOpt))
+    {
         for (const QList<Step>& steps : jobs)
             for (const Step& s : steps)
                 out << commandLine(s) << "\n";
@@ -123,31 +141,33 @@ int main(int argc, char** argv)
 
     int failures = anyError ? 1 : 0;
     BuildRunner runner;
-    QObject::connect(&runner, &BuildRunner::output, [&](const QString& line, BuildRunner::Stream stream) {
+    QObject::connect(&runner, &BuildRunner::output, [&](const QString& line, BuildRunner::Stream stream)
+        {
         QTextStream& s = stream == BuildRunner::Stream::Err ? err : out;
         s << line << "\n";
-        s.flush();
-    });
-    QObject::connect(&runner, &BuildRunner::stepStarted, [&](int, int, const Step& step) {
+        s.flush(); });
+    QObject::connect(&runner, &BuildRunner::stepStarted, [&](int, int, const Step& step)
+        {
         out << (step.kind == Step::Header ? "\n=== " : "== ") << step.title << "\n";
-        out.flush();
-    });
-    QObject::connect(&runner, &BuildRunner::profileFinished, [&](const QString& name, bool ok, qint64 ms) {
+        out.flush(); });
+    QObject::connect(&runner, &BuildRunner::profileFinished, [&](const QString& name, bool ok, qint64 ms)
+        {
         out << "=== " << name << (ok ? " succeeded" : " FAILED") << QString(" in %1 s\n").arg(ms / 1000.0, 0, 'f', 1);
-        out.flush();
-    });
+        out.flush(); });
 
-    for (const QList<Step>& steps : jobs) {
+    for (const QList<Step>& steps : jobs)
+    {
         bool ok = false;
         QEventLoop loop;
-        QObject::connect(&runner, &BuildRunner::finished, &loop, [&](bool success, bool) {
+        QObject::connect(&runner, &BuildRunner::finished, &loop, [&](bool success, bool)
+            {
             ok = success;
-            loop.quit();
-        });
+            loop.quit(); });
         runner.start(steps);
         loop.exec();
         QObject::disconnect(&runner, &BuildRunner::finished, &loop, nullptr);
-        if (!ok) {
+        if (!ok)
+        {
             ++failures;
             if (!parser.isSet(keepGoingOpt)) break;
         }

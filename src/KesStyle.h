@@ -7,29 +7,30 @@
 
 class QApplication;
 
-namespace kes::style {
+namespace kes::style
+{
 
-void apply(QApplication& app);
+    void apply(QApplication& app);
 
-// "<document>[*] - <tool> | KES Engine"
-QString windowTitle(const QString& document, const QString& tool);
+    // "<document>[*] - <tool> | KES Engine"
+    QString windowTitle(const QString& document, const QString& tool);
 
-QColor accent();
-QColor accentDim();
-QColor warning();
-QColor error();
-QColor info();
-QColor text();
-QColor muted();
-QColor disabled();
-QColor base();
-QColor window();
-QColor panel();
-QColor border();
+    QColor accent();
+    QColor accentDim();
+    QColor warning();
+    QColor error();
+    QColor info();
+    QColor text();
+    QColor muted();
+    QColor disabled();
+    QColor base();
+    QColor window();
+    QColor panel();
+    QColor border();
 
-// Painted 16px line icons, so no resource files are needed:
-// new open save undo redo plus trash copy up down right search capture
-// keyboard mouse gamepad warning error info
-QIcon icon(const QString& name);
+    // Painted 16px line icons, so no resource files are needed:
+    // new open save undo redo plus trash copy up down right search capture
+    // keyboard mouse gamepad warning error info
+    QIcon icon(const QString& name);
 
 } // namespace kes::style

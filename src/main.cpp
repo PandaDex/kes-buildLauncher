@@ -26,7 +26,8 @@ int main(int argc, char** argv)
     if (root.isEmpty()) root = kbl::findEngineRoot(QCoreApplication::applicationDirPath());
     if (root.isEmpty()) root = kbl::findEngineRoot(QDir::currentPath());
     if (root.isEmpty()) root = kbl::findEngineRoot(settings.value("engineRoot").toString());
-    while (root.isEmpty()) {
+    while (root.isEmpty())
+    {
         const QString picked = QFileDialog::getExistingDirectory(nullptr, "Select the KES engine folder");
         if (picked.isEmpty()) return 0;
         root = kbl::findEngineRoot(picked);
