@@ -55,7 +55,7 @@ namespace kbl
         QIcon buildIcon(bool multiple)
         {
             QIcon icon;
-            for (auto [color, mode] : { std::pair{ QColor(0xd2, 0xd2, 0xd7), QIcon::Normal }, std::pair{ QColor(0x66, 0x66, 0x6a), QIcon::Disabled } })
+            for (auto [color, mode] : { std::pair{ kes::style::text(), QIcon::Normal }, std::pair{ kes::style::disabled(), QIcon::Disabled } })
             {
                 QPixmap pm(QSize(32, 32));
                 pm.setDevicePixelRatio(2.0);

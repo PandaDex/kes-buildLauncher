@@ -1,36 +1,38 @@
 #pragma once
-// Shared look for the KES Engine editors (Forge, Shader Graph, Input Mapping Editor).
-// Each editor keeps an identical copy of KesStyle.h/.cpp; change all three together.
+// Look of the KES Editor, copied from tools/kes-editor/src/ui/KesStyle.h; keep both in sync.
 #include <QColor>
 #include <QIcon>
 #include <QString>
 
 class QApplication;
+class QPainter;
+class QRectF;
 
-namespace kes::style
-{
+namespace kes::style {
 
-    void apply(QApplication& app);
+void apply(QApplication& app);
 
-    // "<document>[*] - <tool> | KES Engine"
-    QString windowTitle(const QString& document, const QString& tool);
+// "<document>[*] - <tool>"
+QString windowTitle(const QString& document, const QString& tool);
 
-    QColor accent();
-    QColor accentDim();
-    QColor warning();
-    QColor error();
-    QColor info();
-    QColor text();
-    QColor muted();
-    QColor disabled();
-    QColor base();
-    QColor window();
-    QColor panel();
-    QColor border();
+QColor accent();
+QColor accentDim();
+QColor warning();
+QColor error();
+QColor info();
+QColor text();
+QColor muted();
+QColor disabled();
+QColor base();
+QColor window();
+QColor panel();
+QColor border();
 
-    // Painted 16px line icons, so no resource files are needed:
-    // new open save undo redo plus trash copy up down right search capture
-    // keyboard mouse gamepad warning error info
-    QIcon icon(const QString& name);
+// Painted 16px line icons, so no resource files are needed:
+// new open save undo redo refresh plus minus trash copy up down left right search capture
+// keyboard mouse gamepad warning error info
+// Lucide: group ungroup visgroup move scale rotate snap view3d
+QIcon icon(const QString& name);
+void paintIcon(QPainter& p, const QRectF& rect, const QString& name, const QColor& color);
 
 } // namespace kes::style
