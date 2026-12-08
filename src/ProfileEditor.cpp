@@ -324,7 +324,7 @@ namespace kbl
         m_content->addItem("Pak files (content/game.pak, content/engine.pak)", "pak");
         m_content->addItem("Loose files (content/..., like a development build)", "loose");
         form->addRow("Content", m_content);
-        m_stripSources = new QCheckBox("Leave out sources (.slang, .slangnodes, .fmap)");
+        m_stripSources = new QCheckBox("Leave out sources (.slang, .slangnodes, .map)");
         form->addRow(m_stripSources);
 
         m_keySource = new QComboBox;
