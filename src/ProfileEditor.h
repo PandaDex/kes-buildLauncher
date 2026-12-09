@@ -85,6 +85,8 @@ namespace kbl
         QComboBox* m_format = nullptr;
         QComboBox* m_symbols = nullptr;
         QCheckBox* m_stripSources = nullptr;
+        QSpinBox* m_pakArchiveSize = nullptr;
+        QLineEdit* m_pakPreviousDir = nullptr;
         QCheckBox* m_vcRuntime = nullptr;
         QComboBox* m_keySource = nullptr;
         QLineEdit* m_keyEnv = nullptr;

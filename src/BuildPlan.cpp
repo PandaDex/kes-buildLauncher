@@ -174,6 +174,8 @@ namespace kbl
         set("KES_PACKAGE_SYMBOLS", p.symbols);
         set("KES_PACKAGE_SUFFIX", p.suffix);
         set("KES_PACKAGE_STRIP_SOURCES", onOff(p.stripSources));
+        set("KES_PAK_ARCHIVE_SIZE", QString::number(p.pakArchiveSizeMB));
+        setOrUnset("KES_PAK_PREVIOUS_DIR", p.pakPreviousDir.isEmpty() ? QString() : absoluteFrom(ctx.engineRoot, p.pakPreviousDir));
         set("KES_PACKAGE_VC_RUNTIME", onOff(p.vcRuntime));
         setOrUnset("KES_PACKAGE_FORMAT_" + id, p.format);
         set("KES_PACKAGE_DIR", packageDirectory(profile, ctx.engineRoot));
@@ -218,6 +220,16 @@ namespace kbl
             add(Issue::Error, "Version must look like 1.0.0.0.");
         if (!p.suffix.isEmpty() && QRegularExpression("[\\\\/:*?\"<>|]").match(p.suffix).hasMatch())
             add(Issue::Error, "The package suffix can't contain \\ / : * ? \" < > |");
+        if (p.pakArchiveSizeMB < 1)
+            add(Issue::Error, "The pak archive size must be at least 1 MB.");
+        if (p.enabled && p.content == QLatin1String("pak") && !p.pakPreviousDir.isEmpty())
+        {
+            const QDir previous(absoluteFrom(ctx.engineRoot, p.pakPreviousDir));
+            if (!previous.exists())
+                add(Issue::Error, "The previous build folder doesn't exist.");
+            else if (previous.entryList({ "*_master.pak" }, QDir::Files).isEmpty())
+                add(Issue::Error, "The previous build folder has no *_master.pak; pick the content folder of a shipped build.");
+        }
 
         const bool usesKey = p.keySource != QLatin1String("none");
         if (usesKey)

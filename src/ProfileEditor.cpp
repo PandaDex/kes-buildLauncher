@@ -321,11 +321,21 @@ namespace kbl
         auto* contentBox = new QGroupBox("Content");
         auto* form = new QFormLayout(contentBox);
         m_content = new QComboBox;
-        m_content->addItem("Pak files (content/game.pak, content/engine.pak)", "pak");
+        m_content->addItem("Pak files (content/*_master.pak + archives)", "pak");
         m_content->addItem("Loose files (content/..., like a development build)", "loose");
         form->addRow("Content", m_content);
         m_stripSources = new QCheckBox("Leave out sources (.slang, .slangnodes, .map)");
         form->addRow(m_stripSources);
+        m_pakArchiveSize = new QSpinBox;
+        m_pakArchiveSize->setRange(1, 65536);
+        m_pakArchiveSize->setSuffix(" MB");
+        m_pakArchiveSize->setToolTip("Largest pak data archive; bigger files get one of their own");
+        form->addRow("Archive size", m_pakArchiveSize);
+        m_pakPreviousDir = new QLineEdit;
+        m_pakPreviousDir->setPlaceholderText("None (full layout)");
+        m_pakPreviousDir->setToolTip("Content folder of a shipped build; unchanged files keep their place so patches stay small");
+        form->addRow("Previous build", withBrowse(m_pakPreviousDir, "Content folder of the shipped build", [this]
+                                           { return m_ctx.engineRoot; }));
 
         m_keySource = new QComboBox;
         m_keySource->addItem("No encryption", "none");
@@ -390,7 +400,7 @@ namespace kbl
         layout->addWidget(outputBox);
         layout->addStretch();
 
-        for (QObject* w : std::initializer_list<QObject*>{ m_content, m_stripSources, m_keySource, m_keyEnv, m_key, m_format,
+        for (QObject* w : std::initializer_list<QObject*>{ m_content, m_stripSources, m_pakArchiveSize, m_pakPreviousDir, m_keySource, m_keyEnv, m_key, m_format,
                  m_symbols, m_vcRuntime, m_outputDir, m_suffix, m_projectName, m_version })
             wire(w);
         return scrollable(page);
@@ -534,6 +544,8 @@ namespace kbl
         setComboData(m_format, p.package.format);
         setComboData(m_symbols, p.package.symbols);
         m_stripSources->setChecked(p.package.stripSources);
+        m_pakArchiveSize->setValue(p.package.pakArchiveSizeMB);
+        m_pakPreviousDir->setText(p.package.pakPreviousDir);
         m_vcRuntime->setChecked(p.package.vcRuntime);
         setComboData(m_keySource, p.package.keySource);
         m_keyEnv->setText(p.package.keyEnv);
@@ -593,6 +605,8 @@ namespace kbl
         p.package.format = m_format->currentData().toString();
         p.package.symbols = m_symbols->currentData().toString();
         p.package.stripSources = m_stripSources->isChecked();
+        p.package.pakArchiveSizeMB = m_pakArchiveSize->value();
+        p.package.pakPreviousDir = m_pakPreviousDir->text().trimmed();
         p.package.vcRuntime = m_vcRuntime->isChecked();
         p.package.keySource = m_keySource->currentData().toString();
         p.package.keyEnv = m_keyEnv->text().trimmed();
@@ -641,6 +655,8 @@ namespace kbl
         m_key->setEnabled(p.package.keySource == QLatin1String("inline"));
         m_generateKey->setEnabled(p.package.keySource == QLatin1String("inline"));
         m_vcRuntime->setEnabled(m_ctx.host.windows);
+        m_pakArchiveSize->setEnabled(p.package.content == QLatin1String("pak"));
+        m_pakPreviousDir->parentWidget()->setEnabled(p.package.content == QLatin1String("pak"));
         m_packagePage->setEnabled(p.package.enabled);
         m_runArgs->setEnabled(p.launch.runAfterBuild);
         m_runDir->parentWidget()->setEnabled(p.launch.runAfterBuild);

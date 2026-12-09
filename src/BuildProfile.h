@@ -31,6 +31,8 @@ namespace kbl
         QString format;
         QString symbols = QStringLiteral("archive");
         bool stripSources = true;
+        int pakArchiveSizeMB = 200;
+        QString pakPreviousDir;
         bool vcRuntime = false;
         QString keySource = QStringLiteral("none");
         QString keyEnv = QStringLiteral("KES_PAK_KEY");

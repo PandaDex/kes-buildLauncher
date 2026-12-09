@@ -59,6 +59,8 @@ namespace kbl
         p["format"] = package.format;
         p["symbols"] = package.symbols;
         p["stripSources"] = package.stripSources;
+        p["pakArchiveSizeMB"] = package.pakArchiveSizeMB;
+        p["pakPreviousDir"] = package.pakPreviousDir;
         p["vcRuntime"] = package.vcRuntime;
         p["keySource"] = package.keySource;
         p["keyEnv"] = package.keyEnv;
@@ -130,6 +132,8 @@ namespace kbl
         b.package.format = readString(p, "format", b.package.format);
         b.package.symbols = readString(p, "symbols", b.package.symbols);
         b.package.stripSources = readBool(p, "stripSources", b.package.stripSources);
+        b.package.pakArchiveSizeMB = p.value("pakArchiveSizeMB").toInt(b.package.pakArchiveSizeMB);
+        b.package.pakPreviousDir = readString(p, "pakPreviousDir", b.package.pakPreviousDir);
         b.package.vcRuntime = readBool(p, "vcRuntime", b.package.vcRuntime);
         b.package.keySource = readString(p, "keySource", b.package.keySource);
         b.package.keyEnv = readString(p, "keyEnv", b.package.keyEnv);

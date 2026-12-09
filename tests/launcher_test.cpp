@@ -73,6 +73,7 @@ static void testJsonRoundTrip()
     p.package.key = QString(64, 'a');
     p.advanced.cmakeArgs = {"-DFOO=1"};
     p.advanced.jobs = 6;
+    p.package.pakArchiveSizeMB = 512;
     p.launch.runAfterBuild = true;
 
     const BuildProfile back = BuildProfile::fromJson(p.toJson());
@@ -84,6 +85,7 @@ static void testJsonRoundTrip()
     CHECK(back.package.key == p.package.key);
     CHECK(back.advanced.cmakeArgs == p.advanced.cmakeArgs && back.advanced.jobs == 6);
     CHECK(back.launch.runAfterBuild);
+    CHECK(back.package.pakArchiveSizeMB == 512);
 
     p.package.keySource = "env";
     CHECK(!p.toJson()["package"].toObject().contains("key"));
@@ -119,6 +121,10 @@ static void testDefinitions(const QString& root)
     CHECK(definition(d, "KES_CRASH_REPORTER") == "ON");
     CHECK(definition(d, "KES_PACKAGE_CONTENT") == "loose");
     CHECK(definition(d, "KES_PACKAGE_SUFFIX") == "-loose");
+    CHECK(definition(d, "KES_PAK_ARCHIVE_SIZE") == "200");
+    bool previousUnset = false;
+    definition(d, "KES_PAK_PREVIOUS_DIR", &previousUnset);
+    CHECK(previousUnset);
     CHECK(definition(d, "KES_EMBED_CONFIG") == "ON"); // packaged: config/ in the exe
     CHECK(definition(d, "KES_PROFILE_AUDIO") == "OFF");
     CHECK(definition(d, "KES_PROFILE_GPU") == "ON");
@@ -182,6 +188,21 @@ static void testValidation(const QString& root)
     BuildProfile badVersion = p;
     badVersion.package.version = "1.0";
     CHECK(hasError(validate(badVersion, ctx)));
+
+    BuildProfile previous = p;
+    previous.package.enabled = true;
+    previous.package.pakPreviousDir = "releases/1.0/content";
+    CHECK(hasError(validate(previous, ctx)));
+    QDir(root).mkpath("releases/1.0/content");
+    CHECK(hasError(validate(previous, ctx)));
+    QFile master(root + "/releases/1.0/content/base_master.pak");
+    CHECK(master.open(QIODevice::WriteOnly));
+    master.close();
+    CHECK(!hasError(validate(previous, ctx)));
+    CHECK(definition(cmakeDefinitions(previous, ctx), "KES_PAK_PREVIOUS_DIR") == QDir::cleanPath(root + "/releases/1.0/content"));
+    previous.package.content = "loose";
+    previous.package.pakPreviousDir = "missing";
+    CHECK(!hasError(validate(previous, ctx)));
 
     BuildProfile badRenderer = p;
     badRenderer.platform = "GDK";
