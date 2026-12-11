@@ -61,6 +61,7 @@ namespace kbl
         p["stripSources"] = package.stripSources;
         p["pakArchiveSizeMB"] = package.pakArchiveSizeMB;
         p["pakPreviousDir"] = package.pakPreviousDir;
+        p["pakCompressionLevel"] = package.pakCompressionLevel;
         p["vcRuntime"] = package.vcRuntime;
         p["keySource"] = package.keySource;
         p["keyEnv"] = package.keyEnv;
@@ -134,6 +135,7 @@ namespace kbl
         b.package.stripSources = readBool(p, "stripSources", b.package.stripSources);
         b.package.pakArchiveSizeMB = p.value("pakArchiveSizeMB").toInt(b.package.pakArchiveSizeMB);
         b.package.pakPreviousDir = readString(p, "pakPreviousDir", b.package.pakPreviousDir);
+        b.package.pakCompressionLevel = p.value("pakCompressionLevel").toInt(b.package.pakCompressionLevel);
         b.package.vcRuntime = readBool(p, "vcRuntime", b.package.vcRuntime);
         b.package.keySource = readString(p, "keySource", b.package.keySource);
         b.package.keyEnv = readString(p, "keyEnv", b.package.keyEnv);

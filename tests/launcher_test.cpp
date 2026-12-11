@@ -74,6 +74,7 @@ static void testJsonRoundTrip()
     p.advanced.cmakeArgs = {"-DFOO=1"};
     p.advanced.jobs = 6;
     p.package.pakArchiveSizeMB = 512;
+    p.package.pakCompressionLevel = 3;
     p.launch.runAfterBuild = true;
 
     const BuildProfile back = BuildProfile::fromJson(p.toJson());
@@ -86,6 +87,7 @@ static void testJsonRoundTrip()
     CHECK(back.advanced.cmakeArgs == p.advanced.cmakeArgs && back.advanced.jobs == 6);
     CHECK(back.launch.runAfterBuild);
     CHECK(back.package.pakArchiveSizeMB == 512);
+    CHECK(back.package.pakCompressionLevel == 3);
 
     p.package.keySource = "env";
     CHECK(!p.toJson()["package"].toObject().contains("key"));
@@ -122,6 +124,7 @@ static void testDefinitions(const QString& root)
     CHECK(definition(d, "KES_PACKAGE_CONTENT") == "loose");
     CHECK(definition(d, "KES_PACKAGE_SUFFIX") == "-loose");
     CHECK(definition(d, "KES_PAK_ARCHIVE_SIZE") == "200");
+    CHECK(definition(d, "KES_PAK_COMPRESSION_LEVEL") == "9");
     bool previousUnset = false;
     definition(d, "KES_PAK_PREVIOUS_DIR", &previousUnset);
     CHECK(previousUnset);

@@ -175,6 +175,7 @@ namespace kbl
         set("KES_PACKAGE_SUFFIX", p.suffix);
         set("KES_PACKAGE_STRIP_SOURCES", onOff(p.stripSources));
         set("KES_PAK_ARCHIVE_SIZE", QString::number(p.pakArchiveSizeMB));
+        set("KES_PAK_COMPRESSION_LEVEL", QString::number(p.pakCompressionLevel));
         setOrUnset("KES_PAK_PREVIOUS_DIR", p.pakPreviousDir.isEmpty() ? QString() : absoluteFrom(ctx.engineRoot, p.pakPreviousDir));
         set("KES_PACKAGE_VC_RUNTIME", onOff(p.vcRuntime));
         setOrUnset("KES_PACKAGE_FORMAT_" + id, p.format);
@@ -222,6 +223,8 @@ namespace kbl
             add(Issue::Error, "The package suffix can't contain \\ / : * ? \" < > |");
         if (p.pakArchiveSizeMB < 1)
             add(Issue::Error, "The pak archive size must be at least 1 MB.");
+        if (p.pakCompressionLevel < 0 || p.pakCompressionLevel > 22)
+            add(Issue::Error, "The pak compression level must be 0 (off) to 22.");
         if (p.enabled && p.content == QLatin1String("pak") && !p.pakPreviousDir.isEmpty())
         {
             const QDir previous(absoluteFrom(ctx.engineRoot, p.pakPreviousDir));

@@ -331,6 +331,11 @@ namespace kbl
         m_pakArchiveSize->setSuffix(" MB");
         m_pakArchiveSize->setToolTip("Largest pak data archive; bigger files get one of their own");
         form->addRow("Archive size", m_pakArchiveSize);
+        m_pakCompression = new QSpinBox;
+        m_pakCompression->setRange(0, 22);
+        m_pakCompression->setSpecialValueText("Off");
+        m_pakCompression->setToolTip("zstd level; higher packs smaller but slower");
+        form->addRow("Compression", m_pakCompression);
         m_pakPreviousDir = new QLineEdit;
         m_pakPreviousDir->setPlaceholderText("None (full layout)");
         m_pakPreviousDir->setToolTip("Content folder of a shipped build; unchanged files keep their place so patches stay small");
@@ -400,7 +405,7 @@ namespace kbl
         layout->addWidget(outputBox);
         layout->addStretch();
 
-        for (QObject* w : std::initializer_list<QObject*>{ m_content, m_stripSources, m_pakArchiveSize, m_pakPreviousDir, m_keySource, m_keyEnv, m_key, m_format,
+        for (QObject* w : std::initializer_list<QObject*>{ m_content, m_stripSources, m_pakArchiveSize, m_pakCompression, m_pakPreviousDir, m_keySource, m_keyEnv, m_key, m_format,
                  m_symbols, m_vcRuntime, m_outputDir, m_suffix, m_projectName, m_version })
             wire(w);
         return scrollable(page);
@@ -546,6 +551,7 @@ namespace kbl
         m_stripSources->setChecked(p.package.stripSources);
         m_pakArchiveSize->setValue(p.package.pakArchiveSizeMB);
         m_pakPreviousDir->setText(p.package.pakPreviousDir);
+        m_pakCompression->setValue(p.package.pakCompressionLevel);
         m_vcRuntime->setChecked(p.package.vcRuntime);
         setComboData(m_keySource, p.package.keySource);
         m_keyEnv->setText(p.package.keyEnv);
@@ -607,6 +613,7 @@ namespace kbl
         p.package.stripSources = m_stripSources->isChecked();
         p.package.pakArchiveSizeMB = m_pakArchiveSize->value();
         p.package.pakPreviousDir = m_pakPreviousDir->text().trimmed();
+        p.package.pakCompressionLevel = m_pakCompression->value();
         p.package.vcRuntime = m_vcRuntime->isChecked();
         p.package.keySource = m_keySource->currentData().toString();
         p.package.keyEnv = m_keyEnv->text().trimmed();
@@ -657,6 +664,7 @@ namespace kbl
         m_vcRuntime->setEnabled(m_ctx.host.windows);
         m_pakArchiveSize->setEnabled(p.package.content == QLatin1String("pak"));
         m_pakPreviousDir->parentWidget()->setEnabled(p.package.content == QLatin1String("pak"));
+        m_pakCompression->setEnabled(p.package.content == QLatin1String("pak"));
         m_packagePage->setEnabled(p.package.enabled);
         m_runArgs->setEnabled(p.launch.runAfterBuild);
         m_runDir->parentWidget()->setEnabled(p.launch.runAfterBuild);

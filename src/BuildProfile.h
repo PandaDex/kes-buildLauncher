@@ -33,6 +33,7 @@ namespace kbl
         bool stripSources = true;
         int pakArchiveSizeMB = 200;
         QString pakPreviousDir;
+        int pakCompressionLevel = 9;
         bool vcRuntime = false;
         QString keySource = QStringLiteral("none");
         QString keyEnv = QStringLiteral("KES_PAK_KEY");
