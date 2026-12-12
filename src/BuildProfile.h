@@ -31,7 +31,7 @@ namespace kbl
         QString format;
         QString symbols = QStringLiteral("archive");
         bool stripSources = true;
-        int pakArchiveSizeMB = 200;
+        int pakArchiveSizeMB = 256;
         QString pakPreviousDir;
         int pakCompressionLevel = 9;
         bool vcRuntime = false;
